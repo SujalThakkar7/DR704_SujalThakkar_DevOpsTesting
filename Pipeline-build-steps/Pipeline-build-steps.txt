@@ -1,0 +1,64 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/SujalThakkar7/DR704_SujalThakkar_AutomationProject.git'
+            }
+        }
+
+        stage('Validate Test Plan') {
+            steps {
+                bat '''
+                if not exist "pom.xml" exit /b 1
+                if not exist "jmeter\\01_functional_get_post.jmx" exit /b 1
+                if not exist "jmeter\\02_load_test.jmx" exit /b 1
+                echo Test plans verified successfully
+                '''
+            }
+        }
+
+        stage('Functional Test') {
+            steps {
+                bat '''
+                if not exist reports mkdir reports
+                if exist "reports\\functional.jtl" del /q "reports\\functional.jtl"
+                if exist "reports\\functional-html" rmdir /s /q "reports\\functional-html"
+
+                "%JMETER_HOME%\bin\jmeter.bat" -n -t "jmeter\\01_functional_get_post.jmx" -l "reports\\functional.jtl" -e -o "reports\\functional-html"
+                '''
+            }
+        }
+
+        stage('Performance Test') {
+            steps {
+                bat '''
+                if not exist reports mkdir reports
+                if exist "reports\\load.jtl" del /q "reports\\load.jtl"
+                if exist "reports\\load-html" rmdir /s /q "reports\\load-html"
+
+                ""%JMETER_HOME%\bin\jmeter.bat" -n -t "jmeter\\02_load_test.jmx" -l "reports\\load.jtl" -e -o "reports\\load-html"
+                '''
+            }
+        }
+
+        stage('Generate Report') {
+            steps {
+                bat '''
+                if not exist "reports\\functional-html\\index.html" exit /b 1
+                if not exist "reports\\load-html\\index.html" exit /b 1
+                echo Both JMeter HTML reports generated successfully
+                '''
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: false
+            }
+        }
+    }
+}
