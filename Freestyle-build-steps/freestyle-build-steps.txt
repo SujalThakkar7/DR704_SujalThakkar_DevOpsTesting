@@ -1,0 +1,36 @@
+Build 1: Java and Maven verification
+java -version
+mvn -version
+
+Build 2: JMeter vertification (Failed build) 
+where jmeter
+jmeter -v
+
+Build 3: JMeter vertification (Failed build)
+"C:\JMeter\apache-jmeter-5.6.3\bin\jmeter.bat" -v
+
+Build 4: JMeter vertification 
+"C:\JMeter\apache-jmeter-5.6.3\apache-jmeter-5.6.3\bin\jmeter.bat" -v 
+
+Build 5: Generate report of Functional JMeter Test
+if not exist reports mkdir reports
+
+"%JMETER_HOME%\bin\jmeter.bat" -n -t "jmeter\01_functional_get_post.jmx" -l "reports\functional.jtl" -e -o "reports\functional-html"
+
+Build 6: Generate report of Load JMeter Test 
+if not exist reports mkdir reports
+
+"%JMETER_HOME%\bin\jmeter.bat" -n -t "jmeter\02_load_test.jmx" -l "reports\load.jtl" -e -o "reports\load-html"
+
+Build 7: Generate report of Spike JMeter Test
+if not exist reports mkdir reports
+
+"%JMETER_HOME%\bin\jmeter.bat" -n -t "jmeter\03_spike_test.jmx" -l "reports\spike.jtl" -e -o "reports\spike-html"
+
+Build 8: Generate report of Endurance JMeter Test: 
+if not exist reports mkdir reports
+
+"%JMETER_HOME%\bin\jmeter.bat" -n -t "jmeter\04_endurance_test.jmx" -l "reports\endurance.jtl" -e -o "reports\endurance-html"
+
+Build 9: mvn clean test (Failed Build)
+mvn clean test
